@@ -42,10 +42,11 @@ app.MapPost("/auth/login", (HttpContext http, AppDatabase db, SessionStore sessi
     var token = sessions.Create(user.Id);
     
     http.Response.Cookies.Append(CurrentUser.CookieName, token, new CookieOptions
-{
-    HttpOnly = true,
-    Secure = true,
-    SameSite = SameSiteMode.Strict,
+    {
+        HttpOnly = true,
+        Secure = true,
+        SameSite = SameSiteMode.Strict,
+        MaxAge = TimeSpan.FromHours(2)
 });
 
     return Results.Redirect("/profile");
@@ -54,8 +55,9 @@ app.MapPost("/auth/login", (HttpContext http, AppDatabase db, SessionStore sessi
 // ── Utloggning ─────────────────────────────────────────────────────────────
 app.MapPost("/auth/logout", (HttpContext http, SessionStore sessions) =>
 {
+    var token = http.Request.Cookies[CurrentUser.CookieName];
+    sessions.Invalidate(token);
     http.Response.Cookies.Delete(CurrentUser.CookieName);
-
     return Results.Redirect("/");
 }).DisableAntiforgery();
 
