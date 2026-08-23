@@ -73,8 +73,10 @@ public class AppDatabase
         using var connection = Open();
         var command = connection.CreateCommand();
         command.CommandText =
-            $"SELECT Id, Username, Password, DisplayName, Presentation, IsAdmin " +
-            $"FROM Users WHERE Username = '{username}' AND Password = '{password}'";
+            "SELECT Id, Username, Password, DisplayName, Presentation, IsAdmin " +
+            "FROM Users WHERE Username = $username AND Password = $password"; // Use parameterized queries to prevent SQL injection
+        command.Parameters.AddWithValue("$username", username); // Use parameterized queries to prevent SQL injection
+        command.Parameters.AddWithValue("$password", password); // Use parameterized queries to prevent SQL injection
 
         using var reader = command.ExecuteReader();
         if (!reader.Read())
