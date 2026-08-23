@@ -40,14 +40,21 @@ app.MapPost("/auth/login", (HttpContext http, AppDatabase db, SessionStore sessi
     }
 
     var token = sessions.Create(user.Id);
-    http.Response.Cookies.Append(CurrentUser.CookieName, token);
+    http.Response.Cookies.Append(CurrentUser.CookieName, token, new CookieOptions // Sätt en cookie som identifierar användaren
+    {
+        HttpOnly = true,
+        Secure = true,
+        SameSite = SameSiteMode.Strict
+    });
 
-    return Results.Redirect("/profile");
+    return Results.Redirect("/profile"); // Vid lyckad inloggning, skicka användaren till sin profil
 }).DisableAntiforgery();
 
 // ── Utloggning ─────────────────────────────────────────────────────────────
-app.MapPost("/auth/logout", (HttpContext http, SessionStore sessions) =>
+app.MapPost("/auth/logout", (HttpContext http, SessionStore sessions) => // Invalidate the session and delete the cookie
 {
+    var token = http.Request.Cookies[CurrentUser.CookieName];
+    sessions.Invalidate(token);
     http.Response.Cookies.Delete(CurrentUser.CookieName);
 
     return Results.Redirect("/");
